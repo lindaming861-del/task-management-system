@@ -1,0 +1,152 @@
+"use client";
+import { useState, useEffect } from "react";
+import CategoriesPage from "@/components/CategoriesPage";
+import MemoriesPage from "@/components/MemoriesPage";
+
+type Task = { id: string; title: string; description: string; status: string; priority: string; category: { name: string; color?: string } | null };
+type Category = { id: string; name: string; color: string };
+
+const COLORS = ["#3B82F6", "#EF4444", "#10B981", "#F59E0B", "#8B5CF6", "#EC4899"];
+const STATUSES = ["TODO", "DOING", "DONE"];
+const STATUS_ZH: Record<string, string> = { TODO: "待辦", DOING: "進行中", DONE: "完成" };
+
+export default function Home() {
+  const [token, setToken] = useState<string | null>(null);
+  const [email, setEmail] = useState("user@local.test");
+  const [password, setPassword] = useState("123456");
+  const [isRegister, setIsRegister] = useState(false);
+  const [name, setName] = useState("");
+  const [tasks, setTasks] = useState<Task[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [newTitle, setNewTitle] = useState("");
+  const [newDesc, setNewDesc] = useState("");
+  const [newPriority, setNewPriority] = useState("MEDIUM");
+  const [tab, setTab] = useState<"tasks" | "categories" | "memories">("tasks");
+
+  const api = (path: string, opts?: RequestInit) => {
+    const headers: Record<string, string> = { "Content-Type": "application/json" };
+    if (token) headers.Authorization = `Bearer ${token}`;
+    return fetch(`/api${path}`, { ...opts, headers: { ...headers, ...(opts?.headers as any) } });
+  };
+
+  useEffect(() => {
+    const t = localStorage.getItem("task_token");
+    const u = localStorage.getItem("task_user");
+    if (t) { setToken(t); if (u) setEmail(u); }
+  }, []);
+
+  useEffect(() => {
+    if (!token) return;
+    api("/auth/me").then(r => r.ok || setToken(null));
+    loadAll();
+  }, [token]);
+
+  const loadAll = async () => {
+    const [tr, cr] = await Promise.all([api("/tasks"), api("/categories")]);
+    if (tr.ok) setTasks(await tr.json());
+    if (cr.ok) setCategories(await cr.json());
+  };
+
+  const handleAuth = async () => {
+    const path = isRegister ? "/auth/register" : "/auth/login";
+    const body = isRegister ? { email, password, name } : { email, password };
+    const r = await api(path, { method: "POST", body: JSON.stringify(body) });
+    const data = await r.json();
+    if (r.ok) {
+      localStorage.setItem("task_token", data.token);
+      localStorage.setItem("task_user", data.user.email);
+      setToken(data.token);
+      setEmail(data.user.email);
+    } else {
+      alert(data.message || "錯誤");
+    }
+  };
+
+  const addTask = async () => {
+    if (!newTitle.trim()) return;
+    await api("/tasks", { method: "POST", body: JSON.stringify({ title: newTitle, description: newDesc, priority: newPriority, status: "TODO" }) });
+    setNewTitle(""); setNewDesc(""); loadAll();
+  };
+  const updateTask = async (id: string, updates: any) => {
+    await api("/tasks", { method: "PATCH", body: JSON.stringify({ id, ...updates }) });
+    loadAll();
+  };
+  const deleteTask = async (id: string) => {
+    await api(`/tasks?id=${id}`, { method: "DELETE" });
+    loadAll();
+  };
+
+  if (!token) {
+    return (
+      <main className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="bg-white p-8 rounded-lg shadow-md w-full max-w-sm">
+          <h1 className="text-2xl font-bold mb-6 text-center">任務管理系統</h1>
+          {isRegister && <input placeholder="名稱" value={name} onChange={e => setName(e.target.value)} className="w-full mb-2 px-4 py-2 border rounded" />}
+          <input placeholder="Email" value={email} onChange={e => setEmail(e.target.value)} className="w-full mb-2 px-4 py-2 border rounded" />
+          <input type="password" placeholder="密碼" value={password} onChange={e => setPassword(e.target.value)} className="w-full mb-4 px-4 py-2 border rounded" />
+          <button onClick={handleAuth} className="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700">{isRegister ? "註冊" : "登入"}</button>
+          <button onClick={() => setIsRegister(!isRegister)} className="w-full mt-2 text-blue-600 text-sm">{isRegister ? "已有帳號？登入" : "沒有帳號？註冊"}</button>
+          <p className="mt-4 text-xs text-gray-400 text-center">預設：user@local.test / 123456</p>
+        </div>
+      </main>
+    );
+  }
+
+  return (
+    <main className="min-h-screen bg-gray-50">
+      <header className="bg-blue-600 text-white px-6 py-3 flex justify-between items-center">
+        <h1 className="font-bold">任務管理系統</h1>
+        <button onClick={() => { localStorage.clear(); setToken(null); }} className="text-sm bg-blue-700 px-3 py-1 rounded">登出</button>
+      </header>
+      <nav className="flex border-b bg-white">
+        {(["tasks", "categories", "memories"] as const).map(t => (
+          <button key={t} onClick={() => setTab(t)}
+            className={`px-6 py-3 ${tab === t ? "border-b-2 border-blue-600 font-bold" : "text-gray-600"}`}>
+            {{ tasks: "任務", categories: "分類", memories: "筆記" }[t]}
+          </button>
+        ))}
+      </nav>
+      <div className="max-w-5xl mx-auto p-6">
+        {tab === "tasks" && (
+          <div>
+            <div className="bg-white p-4 rounded shadow mb-4 flex gap-2 flex-wrap">
+              <input placeholder="任務標題" value={newTitle} onChange={e => setNewTitle(e.target.value)} onKeyDown={e => e.key === "Enter" && addTask()}
+                className="border rounded px-3 py-2 flex-1 min-w-[180px]" />
+              <input placeholder="描述" value={newDesc} onChange={e => setNewDesc(e.target.value)}
+                className="border rounded px-3 py-2 flex-1 min-w-[180px]" />
+              <select value={newPriority} onChange={e => setNewPriority(e.target.value)} className="border rounded px-3 py-2">
+                <option value="LOW">低</option><option value="MEDIUM">中</option><option value="HIGH">高</option>
+              </select>
+              <button onClick={addTask} className="bg-blue-600 text-white px-4 py-2 rounded">新增</button>
+            </div>
+            <div className="space-y-2">
+              {tasks.map(t => (
+                <div key={t.id} className="bg-white p-4 rounded shadow flex justify-between items-start gap-4">
+                  <div className="flex-1">
+                    <h3 className="font-bold text-lg">{t.title}</h3>
+                    {t.description && <p className="text-sm text-gray-500 mt-1">{t.description}</p>}
+                    <div className="mt-3 flex gap-2 text-xs flex-wrap items-center">
+                      <span className={`px-2 py-1 rounded font-medium ${t.status === "DONE" ? "bg-green-100 text-green-700" : t.status === "DOING" ? "bg-yellow-100 text-yellow-700" : "bg-gray-100 text-gray-700"}`}>{STATUS_ZH[t.status] || t.status}</span>
+                      <span className="px-2 py-1 rounded bg-blue-50 text-blue-700 font-medium">{t.priority}</span>
+                      {t.category && <span className="px-2 py-1 rounded font-medium" style={{ background: (t.category.color || "#3B82F6") + "22", color: t.category.color || "#3B82F6" }}>{t.category.name}</span>}
+                    </div>
+                  </div>
+                  <div className="flex gap-1 flex-shrink-0">
+                    {STATUSES.map(s => (
+                      <button key={s} onClick={() => updateTask(t.id, { status: s })}
+                        className={`text-xs px-2 py-1 rounded ${t.status === s ? "bg-blue-600 text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"}`}>{STATUS_ZH[s]}</button>
+                    ))}
+                    <button onClick={() => deleteTask(t.id)} className="text-xs px-2 py-1 bg-red-50 text-red-600 rounded hover:bg-red-100">刪除</button>
+                  </div>
+                </div>
+              ))}
+              {tasks.length === 0 && <p className="text-gray-400 text-center py-10 bg-white rounded shadow">還沒有任務，新增一個吧！</p>}
+            </div>
+          </div>
+        )}
+        {tab === "categories" && <CategoriesPage />}
+        {tab === "memories" && <MemoriesPage />}
+      </div>
+    </main>
+  );
+}
