@@ -43,23 +43,23 @@ export default function CategoriesPage() {
 
   return (
     <div>
-      <div className="bg-white p-4 rounded shadow mb-4 flex gap-2 items-center">
+      <div className="bg-gray-900 border border-gray-700 p-4 rounded-lg mb-4 flex gap-2 items-center">
         <input value={name} onChange={e => setName(e.target.value)} placeholder="分類名稱"
           onKeyDown={e => e.key === "Enter" && add()}
-          className="border rounded px-3 py-2 flex-1" />
+          className="bg-gray-800 border border-gray-700 text-gray-200 rounded px-3 py-2 flex-1 placeholder-gray-500" />
         <input type="color" value={color} onChange={e => setColor(e.target.value)} className="w-10 h-10 cursor-pointer rounded" />
-        <button onClick={add} className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">新增分類</button>
+        <button onClick={add} className="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700">新增分類</button>
       </div>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         {categories.map(c => (
-          <div key={c.id} className="rounded-lg shadow p-4 flex flex-col items-center gap-2"
+          <div key={c.id} className="rounded-lg p-4 flex flex-col items-center gap-2"
             style={{ background: c.color + "15", border: `2px solid ${c.color}` }}>
             <span className="font-bold text-lg" style={{ color: c.color }}>{c.name}</span>
             <span className="text-xs text-gray-400">{c._count?.tasks ?? 0} 個任務</span>
-            <button onClick={() => remove(c.id)} className="text-xs text-red-500 hover:bg-red-50 px-2 py-1 rounded">刪除</button>
+            <button onClick={() => remove(c.id)} className="text-xs text-red-500 hover:bg-red-900/30 px-2 py-1 rounded">刪除</button>
           </div>
         ))}
-        {categories.length === 0 && <p className="text-gray-400 col-span-full text-center py-8">還沒有分類，新增一個吧！</p>}
+        {categories.length === 0 && <p className="text-gray-600 col-span-full text-center py-8">還沒有分類，新增一個吧！</p>}
       </div>
     </div>
   );
