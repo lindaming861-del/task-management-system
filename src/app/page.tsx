@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import CategoriesPage from "@/components/CategoriesPage";
 import MemoriesPage from "@/components/MemoriesPage";
+import Dashboard from "@/components/Dashboard";
 
 type Task = { id: string; title: string; description: string; status: string; priority: string; category: { name: string; color?: string } | null };
 type Category = { id: string; name: string; color: string };
@@ -9,6 +10,7 @@ type Category = { id: string; name: string; color: string };
 const COLORS = ["#3B82F6", "#EF4444", "#10B981", "#F59E0B", "#8B5CF6", "#EC4899"];
 const STATUSES = ["TODO", "DOING", "DONE"];
 const STATUS_ZH: Record<string, string> = { TODO: "待辦", DOING: "進行中", DONE: "完成" };
+const PRIORITY_ZH: Record<string, string> = { LOW: "低", MEDIUM: "中", HIGH: "高" };
 
 export default function Home() {
   const [token, setToken] = useState<string | null>(null);
@@ -21,7 +23,7 @@ export default function Home() {
   const [newTitle, setNewTitle] = useState("");
   const [newDesc, setNewDesc] = useState("");
   const [newPriority, setNewPriority] = useState("MEDIUM");
-  const [tab, setTab] = useState<"tasks" | "categories" | "memories">("tasks");
+  const [tab, setTab] = useState<"tasks" | "categories" | "memories" | "dashboard">("dashboard");
 
   const api = (path: string, opts?: RequestInit) => {
     const headers: Record<string, string> = { "Content-Type": "application/json" };
@@ -99,15 +101,28 @@ export default function Home() {
         <button onClick={() => { localStorage.clear(); setToken(null); }} className="text-sm bg-blue-700 px-3 py-1 rounded">登出</button>
       </header>
       <nav className="flex border-b bg-white">
-        {(["tasks", "categories", "memories"] as const).map(t => (
-          <button key={t} onClick={() => setTab(t)}
-            className={`px-6 py-3 ${tab === t ? "border-b-2 border-blue-600 font-bold" : "text-gray-600"}`}>
-            {{ tasks: "任務", categories: "分類", memories: "筆記" }[t]}
-          </button>
-        ))}
-      </nav>
-      <div className="max-w-5xl mx-auto p-6">
-        {tab === "tasks" && (
+              {(["tasks", "categories", "memories", "dashboard"] as const).map((t) => (
+                <button
+                  key={t}
+                  onClick={() => setTab(t)}
+                  className={`px-6 py-3 ${
+                    tab === t ? "border-b-2 border-blue-600 font-bold" : "text-gray-600"
+                  }`}
+                >
+                  {
+                    {
+                      tasks: "任務",
+                      categories: "分類",
+                      memories: "筆記",
+                      dashboard: "儀表板",
+                    }[t]
+                  }
+                </button>
+              ))}
+            </nav>
+            <div className="max-w-5xl mx-auto p-6">
+              {tab === "dashboard" && <Dashboard token={token} />}
+              {tab === "tasks" && (
           <div>
             <div className="bg-white p-4 rounded shadow mb-4 flex gap-2 flex-wrap">
               <input placeholder="任務標題" value={newTitle} onChange={e => setNewTitle(e.target.value)} onKeyDown={e => e.key === "Enter" && addTask()}
@@ -127,7 +142,7 @@ export default function Home() {
                     {t.description && <p className="text-sm text-gray-500 mt-1">{t.description}</p>}
                     <div className="mt-3 flex gap-2 text-xs flex-wrap items-center">
                       <span className={`px-2 py-1 rounded font-medium ${t.status === "DONE" ? "bg-green-100 text-green-700" : t.status === "DOING" ? "bg-yellow-100 text-yellow-700" : "bg-gray-100 text-gray-700"}`}>{STATUS_ZH[t.status] || t.status}</span>
-                      <span className="px-2 py-1 rounded bg-blue-50 text-blue-700 font-medium">{t.priority}</span>
+                      <span className="px-2 py-1 rounded bg-blue-50 text-blue-700 font-medium">{PRIORITY_ZH[t.priority] || t.priority}</span>
                       {t.category && <span className="px-2 py-1 rounded font-medium" style={{ background: (t.category.color || "#3B82F6") + "22", color: t.category.color || "#3B82F6" }}>{t.category.name}</span>}
                     </div>
                   </div>

@@ -43,7 +43,7 @@ export default function MemoriesPage() {
   };
   const saveEdit = async () => {
     if (!editing) return;
-    const r = await fetch(`/api/memories/update`, {
+    const r = await fetch(`/api/memories`, {
       method: "PATCH",
       headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
       body: JSON.stringify({ id: editing.id, ...form }),

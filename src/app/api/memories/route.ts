@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import jwt from "jsonwebtoken";
 
-const JWT_SECRET = process.env.JWT_SECRET || "task-management-secret-key";
+const JWT_SECRET = process.env.JWT_SECRET;
+if (!JWT_SECRET) throw new Error("JWT_SECRET 環境變數未設定");
 
 function getUserId(req: NextRequest): string | null {
   const auth = req.headers.get("authorization");
@@ -27,6 +28,16 @@ export async function POST(req: NextRequest) {
   const body = await req.json();
   const mem = await prisma.memory.create({ data: { ...body, userId } });
   return NextResponse.json(mem, { status: 201 });
+}
+
+export async function PATCH(req: NextRequest) {
+  const userId = getUserId(req);
+  if (!userId) return NextResponse.json({ message: "未登入" }, { status: 401 });
+  const body = await req.json();
+  const { id, ...updates } = body;
+  if (!id) return NextResponse.json({ message: "缺少 id" }, { status: 400 });
+  const mem = await prisma.memory.updateMany({ where: { id, userId }, data: updates });
+  return NextResponse.json({ updated: mem.count });
 }
 
 export async function DELETE(req: NextRequest) {
