@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
+import { CheckCircle, Clock, PlayCircle, Plus, Search, Trash2, Edit3, LogOut, LayoutDashboard, ListTodo, Tags, Brain } from "lucide-react";
 import CategoriesPage from "@/components/CategoriesPage";
 import MemoriesPage from "@/components/MemoriesPage";
 import Dashboard from "@/components/Dashboard";
@@ -11,6 +12,12 @@ const COLORS = ["#3B82F6", "#EF4444", "#10B981", "#F59E0B", "#8B5CF6", "#EC4899"
 const STATUSES = ["TODO", "DOING", "DONE"];
 const STATUS_ZH: Record<string, string> = { TODO: "待辦", DOING: "進行中", DONE: "完成" };
 const PRIORITY_ZH: Record<string, string> = { LOW: "低", MEDIUM: "中", HIGH: "高" };
+
+function StatusIcon({ status }: { status: string }) {
+  if (status === "DONE") return <CheckCircle className="w-4 h-4 text-green-400 flex-shrink-0" />;
+  if (status === "DOING") return <PlayCircle className="w-4 h-4 text-yellow-400 flex-shrink-0" />;
+  return <Clock className="w-4 h-4 text-gray-400 flex-shrink-0" />;
+}
 
 export default function Home() {
   const [token, setToken] = useState<string | null>(null);
@@ -97,8 +104,8 @@ export default function Home() {
   return (
     <main className="min-h-screen bg-gray-950">
       <header className="bg-gray-900 border-b border-gray-800 text-white px-6 py-3 flex justify-between items-center">
-        <h1 className="font-bold text-green-400 font-mono">任務管理系統</h1>
-        <button onClick={() => { localStorage.clear(); setToken(null); }} className="text-sm bg-gray-800 border border-gray-700 px-3 py-1 rounded text-gray-300 hover:bg-gray-700">登出</button>
+        <h1 className="font-bold text-green-400 font-mono flex items-center gap-2"><LayoutDashboard className="w-5 h-5" /> 任務管理系統</h1>
+        <button onClick={() => { localStorage.clear(); setToken(null); }} className="text-sm bg-gray-800 border border-gray-700 px-3 py-1 rounded text-gray-300 hover:bg-gray-700 flex items-center gap-1"><LogOut className="w-4 h-4" /> 登出</button>
       </header>
       <nav className="flex border-b bg-gray-900 border-gray-800">
               {(["tasks", "categories", "memories", "dashboard"] as const).map((t) => (
@@ -117,50 +124,56 @@ export default function Home() {
                       dashboard: "儀表板",
                     }[t]
                   }
-                </button>
-              ))}
-            </nav>
-            <div className="max-w-5xl mx-auto p-6">
-              {tab === "dashboard" && <Dashboard token={token} />}
-              {tab === "tasks" && (
-          <div>
-            <div className="bg-gray-900 border border-gray-700 p-4 rounded-lg mb-4 flex gap-2 flex-wrap">
-              <input placeholder="任務標題" value={newTitle} onChange={e => setNewTitle(e.target.value)} onKeyDown={e => e.key === "Enter" && addTask()}
-                className="bg-gray-800 border border-gray-700 text-gray-200 rounded px-3 py-2 flex-1 min-w-[180px] placeholder-gray-500" />
-              <input placeholder="描述" value={newDesc} onChange={e => setNewDesc(e.target.value)}
-                className="bg-gray-800 border border-gray-700 text-gray-200 rounded px-3 py-2 flex-1 min-w-[180px] placeholder-gray-500" />
-              <select value={newPriority} onChange={e => setNewPriority(e.target.value)} className="bg-gray-800 border border-gray-700 text-gray-200 rounded px-3 py-2">
-                <option value="LOW">低</option><option value="MEDIUM">中</option><option value="HIGH">高</option>
-              </select>
-              <button onClick={addTask} className="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700">新增</button>
-            </div>
-            <div className="space-y-2">
-              {tasks.map(t => (
-                <div key={t.id} className="bg-gray-900 border border-gray-700 p-4 rounded-lg flex justify-between items-start gap-4">
-                  <div className="flex-1">
-                    <h3 className="font-bold text-lg text-gray-200">{t.title}</h3>
-                    {t.description && <p className="text-sm text-gray-500 mt-1">{t.description}</p>}
-                    <div className="mt-3 flex gap-2 text-xs flex-wrap items-center">
-                      <span className={`px-2 py-1 rounded font-medium ${t.status === "DONE" ? "bg-green-100 text-green-700" : t.status === "DOING" ? "bg-yellow-100 text-yellow-700" : "bg-gray-100 text-gray-700"}`}>{STATUS_ZH[t.status] || t.status}</span>
-                      <span className="px-2 py-1 rounded bg-blue-50 text-blue-700 font-medium">{PRIORITY_ZH[t.priority] || t.priority}</span>
-                      {t.category && <span className="px-2 py-1 rounded font-medium" style={{ background: (t.category.color || "#3B82F6") + "22", color: t.category.color || "#3B82F6" }}>{t.category.name}</span>}
+                  </button>
+                  ))}
+                  </nav>
+                  <div className="max-w-5xl mx-auto p-6">
+                  {tab === "dashboard" && <Dashboard token={token} />}
+                  {tab === "tasks" && (
+                  <div>
+                  <div className="bg-gray-900 border border-gray-700 p-4 rounded-lg mb-4 flex gap-2 flex-wrap">
+                    <div className="relative flex-1 min-w-[180px]">
+                      <Search className="w-4 h-4 absolute left-3 top-3 text-gray-500" />
+                      <input placeholder="任務標題" value={newTitle} onChange={e => setNewTitle(e.target.value)} onKeyDown={e => e.key === "Enter" && addTask()}
+                        className="bg-gray-800 border border-gray-700 text-gray-200 rounded pl-9 pr-3 py-2 w-full placeholder-gray-500" />
                     </div>
+                    <input placeholder="描述" value={newDesc} onChange={e => setNewDesc(e.target.value)}
+                      className="bg-gray-800 border border-gray-700 text-gray-200 rounded px-3 py-2 flex-1 min-w-[180px] placeholder-gray-500" />
+                    <select value={newPriority} onChange={e => setNewPriority(e.target.value)} className="bg-gray-800 border border-gray-700 text-gray-200 rounded px-3 py-2">
+                      <option value="LOW">低</option><option value="MEDIUM">中</option><option value="HIGH">高</option>
+                    </select>
+                    <button onClick={addTask} className="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 flex items-center gap-1"><Plus className="w-4 h-4" /> 新增</button>
                   </div>
-                  <div className="flex gap-1 flex-shrink-0">
-                    {STATUSES.map(s => (
-                      <button key={s} onClick={() => updateTask(t.id, { status: s })}
-                        className={`text-xs px-2 py-1 rounded ${t.status === s ? "bg-blue-600 text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"}`}>{STATUS_ZH[s]}</button>
+                  <div className="space-y-2">
+                    {tasks.map(t => (
+                      <div key={t.id} className="bg-gray-900 border border-gray-700 p-4 rounded-lg flex justify-between items-start gap-4">
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2">
+                            <StatusIcon status={t.status} />
+                            <h3 className="font-bold text-lg text-gray-200">{t.title}</h3>
+                          </div>
+                          {t.description && <p className="text-sm text-gray-500 mt-1">{t.description}</p>}
+                          <div className="mt-3 flex gap-2 text-xs flex-wrap items-center">
+                            <span className={`px-2 py-1 rounded font-medium ${t.status === "DONE" ? "bg-green-900/50 text-green-400" : t.status === "DOING" ? "bg-yellow-900/50 text-yellow-400" : "bg-gray-800 text-gray-400"}`}>{STATUS_ZH[t.status] || t.status}</span>
+                            <span className="px-2 py-1 rounded bg-blue-900/30 text-blue-400 font-medium">{PRIORITY_ZH[t.priority] || t.priority}</span>
+                            {t.category && <span className="px-2 py-1 rounded font-medium" style={{ background: (t.category.color || "#3B82F6") + "22", color: t.category.color || "#3B82F6" }}>{t.category.name}</span>}
+                          </div>
+                        </div>
+                        <div className="flex gap-1 flex-shrink-0">
+                          {STATUSES.map(s => (
+                            <button key={s} onClick={() => updateTask(t.id, { status: s })}
+                              className={`text-xs px-2 py-1 rounded ${t.status === s ? "bg-green-600 text-white" : "bg-gray-800 text-gray-400 hover:bg-gray-700"}`}>{STATUS_ZH[s]}</button>
+                          ))}
+                          <button onClick={() => deleteTask(t.id)} className="text-xs px-2 py-1 bg-red-900/30 text-red-400 rounded hover:bg-red-900/50 flex items-center gap-1"><Trash2 className="w-3 h-3" /></button>
+                        </div>
+                      </div>
                     ))}
-                    <button onClick={() => deleteTask(t.id)} className="text-xs px-2 py-1 bg-red-50 text-red-600 rounded hover:bg-red-100">刪除</button>
+                    {tasks.length === 0 && <p className="text-gray-600 text-center py-10 bg-gray-900 border border-gray-700 rounded-lg">還沒有任務，新增一個吧！</p>}
                   </div>
-                </div>
-              ))}
-              {tasks.length === 0 && <p className="text-gray-400 text-center py-10 bg-white rounded shadow">還沒有任務，新增一個吧！</p>}
-            </div>
-          </div>
-        )}
-        {tab === "categories" && <CategoriesPage />}
-        {tab === "memories" && <MemoriesPage />}
+                  </div>
+                  )}
+                  {tab === "categories" && <CategoriesPage />}
+                  {tab === "memories" && <MemoriesPage />}
       </div>
     </main>
   );

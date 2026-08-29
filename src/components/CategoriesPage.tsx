@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
+import { Plus, Trash2, Tag } from "lucide-react";
 
 type Category = { id: string; name: string; color: string; _count: { tasks: number } };
 const COLORS = ["#3B82F6", "#EF4444", "#10B981", "#F59E0B", "#8B5CF6", "#EC4899", "#6366F1", "#14B8A6"];
@@ -48,7 +49,7 @@ export default function CategoriesPage() {
           onKeyDown={e => e.key === "Enter" && add()}
           className="bg-gray-800 border border-gray-700 text-gray-200 rounded px-3 py-2 flex-1 placeholder-gray-500" />
         <input type="color" value={color} onChange={e => setColor(e.target.value)} className="w-10 h-10 cursor-pointer rounded" />
-        <button onClick={add} className="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700">新增分類</button>
+        <button onClick={add} className="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 flex items-center gap-1"><Plus className="w-4 h-4" /> 新增分類</button>
       </div>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         {categories.map(c => (
@@ -56,7 +57,7 @@ export default function CategoriesPage() {
             style={{ background: c.color + "15", border: `2px solid ${c.color}` }}>
             <span className="font-bold text-lg" style={{ color: c.color }}>{c.name}</span>
             <span className="text-xs text-gray-400">{c._count?.tasks ?? 0} 個任務</span>
-            <button onClick={() => remove(c.id)} className="text-xs text-red-500 hover:bg-red-900/30 px-2 py-1 rounded">刪除</button>
+            <button onClick={() => remove(c.id)} className="text-xs text-red-500 hover:bg-red-900/30 px-2 py-1 rounded flex items-center gap-1"><Trash2 className="w-3 h-3" /></button>
           </div>
         ))}
         {categories.length === 0 && <p className="text-gray-600 col-span-full text-center py-8">還沒有分類，新增一個吧！</p>}
